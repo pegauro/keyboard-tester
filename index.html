@@ -10,14 +10,7 @@
 <body>
   <main class="page">
     <header class="header">
-      <div>
-        <p class="eyebrow">Diagnóstico em tempo real</p>
-        <h1>Teste de teclado</h1>
-        <p class="subtitle">Selecione o teclado e pressione suas teclas para testá-lo.</p>
-      </div>
-      <div class="actions">
-        <button class="action" id="capture" type="button" aria-pressed="true">Captura ativa</button>
-        <button class="action" id="sound" type="button" aria-pressed="false">Som: desligado</button>
+      <div class="actions" aria-label="Controles do teste">
         <button class="action" id="theme" type="button" aria-pressed="false">Tema: escuro</button>
         <button class="action primary" id="reset" type="button">Resetar teste</button>
       </div>
@@ -41,8 +34,9 @@
       </div>
       <div class="card">
         <p class="card-label">Chattering</p>
-        <p class="metric metric-small" id="chatter-status">Nenhum alerta</p>
-        <p class="detail">Intervalo inferior a 50 ms</p>
+        <p class="metric metric-small" id="chatter-status">Nenhuma tecla sinalizada</p>
+        <ul class="chatter-list" id="chatter-list" aria-label="Teclas com possível chattering" tabindex="0" hidden></ul>
+        <p class="detail">5 pressionamentos com intervalo ≥ 50 ms para limpar</p>
       </div>
     </section>
 
@@ -70,20 +64,19 @@
           <span><i class="swatch" aria-hidden="true"></i>Não testada</span>
           <span><i class="swatch tested" aria-hidden="true"></i>Testada</span>
           <span><i class="swatch pressed" aria-hidden="true"></i>Pressionada</span>
+          <span><i class="swatch chatter" aria-hidden="true"></i>Possível defeito</span>
         </div>
       </div>
       <div class="keyboard-viewport" id="keyboard-viewport">
         <div class="keyboard" id="keyboard" role="img" aria-label="Representação visual das teclas do teclado ABNT2"></div>
       </div>
       <p class="warning" id="warning" role="status"></p>
-      <p class="note">Alterar o layout ou tamanho reinicia o teste. Teclados compactos podem ter disposições e funções secundárias diferentes. Win e Fn podem ser interceptadas pelo sistema operacional; alguns atalhos também não podem ser bloqueados pelo navegador. Para acessar os controles pelo teclado, pause a captura com Ctrl + Shift + K. O ponto e a vírgula numéricos podem compartilhar a mesma tecla, dependendo do teclado.</p>
+      <details class="note">
+        <summary>Informações sobre o teste</summary>
+        <p>Alterar o layout ou tamanho reinicia o teste. Tab também navega entre os controles. Teclados compactos podem ter disposições e funções secundárias diferentes. Win e Fn podem ser interceptadas pelo sistema operacional; alguns atalhos também não podem ser bloqueados pelo navegador. O ponto e a vírgula numéricos podem compartilhar a mesma tecla, dependendo do teclado.</p>
+      </details>
     </section>
 
-    <section class="history" aria-labelledby="history-title">
-      <h2 id="history-title">Últimas teclas</h2>
-      <span class="history-empty" id="history-empty">Nenhuma tecla pressionada ainda.</span>
-      <ol class="history-list" id="history-list" aria-label="Histórico das últimas 15 teclas"></ol>
-    </section>
   </main>
   <script src="js/main.js" defer></script>
 </body>

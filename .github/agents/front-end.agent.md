@@ -23,8 +23,8 @@ Você é um agente de codificação especializado em front-end.
 
 ## Organização da aplicação
 
-- O HTML contém os controles, as métricas, o painel do teclado, os avisos e o
-  histórico. O CSS define os temas, estados das teclas e responsividade.
+- O HTML contém os controles, as métricas, o painel do teclado e os avisos.
+  O CSS define os temas, estados das teclas e responsividade.
 - O JavaScript descreve o layout em `keys`, usando `addKey` e `addRow` com
   coordenadas em unidades de tecla. `renderKeyboard` adapta e renderiza a
   seleção, gera elementos identificados por `data-code` e mantém um mapa de
@@ -34,17 +34,18 @@ Você é um agente de codificação especializado em front-end.
   dimensões sincronizadas com as dimensões do teclado no CSS.
 - `keydown` e `keyup` usam `KeyboardEvent.code` para identificar a posição
   física. O estado em memória acompanha teclas pressionadas, solturas,
-  histórico, contadores, captura, som e tema; não há backend nem persistência.
+  última tecla, contadores e tema; não há backend nem persistência.
 - O diagnóstico mostra `key`, `code` e `keyCode`, simultaneidade e recorde,
   total de pressionamentos e possível chattering. A repetição automática não
   conta como novo pressionamento; o chattering usa `performance.now()` e
-  sinaliza intervalos estritamente inferiores a 50 ms.
-- O histórico mantém as últimas 15 teclas. O reset limpa o teste e seu
-  histórico; perda de foco e pausa limpam as teclas pressionadas para evitar
-  estados presos. O áudio é sintetizado com Web Audio API.
-- A captura pode ser pausada pelo botão ou por `Ctrl + Shift + K` para permitir
-  acesso aos controles pelo teclado. Respeite os limites do navegador e do
-  sistema operacional ao lidar com atalhos e teclas interceptadas.
+  sinaliza intervalos estritamente inferiores a 50 ms. O alerta dura até 5
+  segundos; teclas sinalizadas permanecem na lista e em laranja até 5
+  pressionamentos normais consecutivos ou o reset.
+- O reset limpa o teste e a última tecla; a perda de foco limpa as teclas
+  pressionadas para evitar estados presos.
+- Tab permite navegar entre os controles; as teclas necessárias para operá-los
+  em foco mantêm seu comportamento padrão. Respeite os limites do navegador
+  e do sistema operacional ao lidar com atalhos e teclas interceptadas.
 
 ## Orientações de trabalho
 

@@ -93,25 +93,23 @@ const totalCount = document.getElementById("total-count");
 const lastKey = document.getElementById("last-key");
 const lastDetails = document.getElementById("last-details");
 const chatterStatus = document.getElementById("chatter-status");
+const chatterList = document.getElementById("chatter-list");
 const warning = document.getElementById("warning");
-const historyList = document.getElementById("history-list");
-const historyEmpty = document.getElementById("history-empty");
-const captureButton = document.getElementById("capture");
-const soundButton = document.getElementById("sound");
 const themeButton = document.getElementById("theme");
 const pressed = new Set();
 const lastReleased = new Map();
-const history = [];
+const chatterKeys = new Map();
+const recoveryPending = new Set();
 let maximum = 0;
 let total = 0;
-let capturing = true;
-let soundEnabled = false;
-let audioContext;
+let chatterTimeout;
+let warningCode;
 
 function resizeKeyboard() {
-  const scale = Math.min(1, viewport.clientWidth / keyboardWidth);
+  const scale = Math.min(viewport.clientWidth / keyboardWidth, viewport.clientHeight / keyboardHeight);
   keyboard.style.transform = `scale(${scale})`;
-  viewport.style.height = `${keyboardHeight * scale}px`;
+  keyboard.style.left = `${(viewport.clientWidth - keyboardWidth * scale) / 2}px`;
+  keyboard.style.top = `${(viewport.clientHeight - keyboardHeight * scale) / 2}px`;
 }
 
 function renderKeyboard() {
@@ -180,70 +178,36 @@ function clearPressed() {
     elements.get(code)?.classList.remove("pressed");
   }
   pressed.clear();
+  recoveryPending.clear();
   currentCount.textContent = "0";
 }
 
-function setCapture(active) {
-  capturing = active;
-  if (!active) {
-    clearPressed();
-    lastReleased.clear();
-  }
-  captureButton.setAttribute("aria-pressed", String(active));
-  captureButton.textContent = active ? "Captura ativa" : "Captura pausada";
-}
-
-function playClick() {
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContext) {
-    soundEnabled = false;
-    soundButton.setAttribute("aria-pressed", "false");
-    soundButton.textContent = "Som: indisponível";
-    warning.textContent = "O áudio não é compatível com este navegador.";
-    return;
-  }
-  audioContext ||= new AudioContext();
-  if (audioContext.state === "suspended") {
-    audioContext.resume().catch(() => {
-      warning.textContent = "Não foi possível iniciar o áudio. Verifique as permissões do navegador.";
-    });
-  }
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  const now = audioContext.currentTime;
-  oscillator.type = "square";
-  oscillator.frequency.setValueAtTime(900, now);
-  oscillator.frequency.exponentialRampToValueAtTime(180, now + .025);
-  gain.gain.setValueAtTime(.035, now);
-  gain.gain.exponentialRampToValueAtTime(.001, now + .035);
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.start(now);
-  oscillator.stop(now + .035);
-}
-
-function updateHistory(label) {
-  history.push(label);
-  if (history.length > 15) history.shift();
-  historyList.replaceChildren(...history.map(item => {
-    const entry = document.createElement("li");
-    entry.textContent = item;
-    return entry;
+function updateChatterList() {
+  chatterStatus.hidden = chatterKeys.size > 0;
+  chatterList.hidden = chatterKeys.size === 0;
+  chatterList.replaceChildren(...Array.from(chatterKeys, ([code, count]) => {
+    const item = document.createElement("li");
+    item.textContent = `${code} (${count}/5)`;
+    return item;
   }));
-  historyEmpty.hidden = history.length > 0;
+}
+
+function clearWarning() {
+  clearTimeout(chatterTimeout);
+  warning.textContent = "";
+  warningCode = undefined;
 }
 
 document.addEventListener("keydown", event => {
-  if (event.code === "KeyK" && event.ctrlKey && event.shiftKey && !event.repeat) {
-    event.preventDefault();
-    setCapture(!capturing);
-    return;
-  }
-  if (!capturing) return;
   // Os controles continuam operáveis quando já estão em foco.
-  if (event.target instanceof HTMLSelectElement ||
-      (event.target instanceof HTMLButtonElement && ["Tab", "Enter", "Space"].includes(event.code))) return;
-  event.preventDefault();
+  if (event.target === chatterList &&
+      ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", "Space"].includes(event.code)) return;
+  if (event.code !== "Tab" &&
+      (event.target instanceof HTMLSelectElement ||
+       ((event.target instanceof HTMLButtonElement ||
+         (event.target instanceof HTMLElement && event.target.tagName === "SUMMARY")) &&
+        ["Enter", "Space"].includes(event.code)))) return;
+  if (event.code !== "Tab") event.preventDefault();
   if (event.repeat || pressed.has(event.code)) return;
 
   const now = performance.now();
@@ -251,9 +215,15 @@ document.addEventListener("keydown", event => {
   const element = elements.get(event.code);
   if (releasedAt !== undefined && now - releasedAt < 50) {
     const interval = (now - releasedAt).toFixed(1);
-    chatterStatus.textContent = `Possível defeito: ${event.code}`;
+    chatterKeys.set(event.code, 0);
+    updateChatterList();
     warning.textContent = `Possível chattering em ${event.code}: ${interval} ms entre soltura e novo pressionamento.`;
+    warningCode = event.code;
     element?.classList.add("chatter");
+    clearTimeout(chatterTimeout);
+    chatterTimeout = setTimeout(clearWarning, 5000);
+  } else if (releasedAt !== undefined && chatterKeys.has(event.code)) {
+    recoveryPending.add(event.code);
   }
   pressed.add(event.code);
   element?.classList.add("pressed");
@@ -264,8 +234,6 @@ document.addEventListener("keydown", event => {
   totalCount.textContent = String(total);
   lastKey.textContent = event.key === " " ? "Espaço" : event.key;
   lastDetails.textContent = `code: ${event.code} · keyCode: ${event.keyCode}`;
-  updateHistory(event.key === " " ? "Espaço" : event.key);
-  if (soundEnabled) playClick();
 });
 
 document.addEventListener("keyup", event => {
@@ -276,6 +244,17 @@ document.addEventListener("keyup", event => {
   const element = elements.get(event.code);
   element?.classList.remove("pressed");
   element?.classList.add("tested");
+  if (recoveryPending.delete(event.code)) {
+    const count = chatterKeys.get(event.code) + 1;
+    if (count === 5) {
+      chatterKeys.delete(event.code);
+      element?.classList.remove("chatter");
+      if (warningCode === event.code) clearWarning();
+    } else {
+      chatterKeys.set(event.code, count);
+    }
+    updateChatterList();
+  }
   currentCount.textContent = String(pressed.size);
 });
 
@@ -283,15 +262,11 @@ document.addEventListener("keyup", event => {
 window.addEventListener("blur", () => {
   clearPressed();
   lastReleased.clear();
+  for (const code of chatterKeys.keys()) chatterKeys.set(code, 0);
+  updateChatterList();
 });
 window.addEventListener("resize", resizeKeyboard);
-captureButton.addEventListener("click", () => setCapture(!capturing));
-soundButton.addEventListener("click", () => {
-  soundEnabled = !soundEnabled;
-  soundButton.setAttribute("aria-pressed", String(soundEnabled));
-  soundButton.textContent = soundEnabled ? "Som: ligado" : "Som: desligado";
-  if (soundEnabled) playClick();
-});
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(resizeKeyboard).observe(viewport);
 themeButton.addEventListener("click", () => {
   const light = document.documentElement.dataset.theme !== "light";
   document.documentElement.dataset.theme = light ? "light" : "dark";
@@ -299,9 +274,11 @@ themeButton.addEventListener("click", () => {
   themeButton.textContent = light ? "Tema: claro" : "Tema: escuro";
 });
 function resetTest() {
+  clearWarning();
   clearPressed();
   lastReleased.clear();
-  history.length = 0;
+  chatterKeys.clear();
+  updateChatterList();
   maximum = 0;
   total = 0;
   for (const element of elements.values()) element.classList.remove("tested", "chatter");
@@ -309,10 +286,6 @@ function resetTest() {
   totalCount.textContent = "0";
   lastKey.textContent = "—";
   lastDetails.textContent = "code: — · keyCode: —";
-  chatterStatus.textContent = "Nenhum alerta";
-  warning.textContent = "";
-  historyList.replaceChildren();
-  historyEmpty.hidden = false;
 }
 
 function changeLayout() {

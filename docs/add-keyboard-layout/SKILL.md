@@ -39,10 +39,11 @@ teclado. Não implemente um layout apenas por carregar esta skill.
    identificações acessíveis e estado coerentes. Defina com o usuário o
    comportamento do teste e das teclas pressionadas durante a troca quando
    não estiver especificado. Não acumule elementos ou listeners duplicados.
-5. Preserve os estados visualmente distintos, o histórico de 15 teclas,
-   contadores, reset, pausa, som, temas e alerta de chattering inferior a
-   50 ms. Mantenha os controles acessíveis e os avisos sobre limitações do
-   navegador e do sistema operacional.
+5. Preserve os estados visualmente distintos, a última tecla, os contadores,
+   reset, temas e alerta de chattering inferior a 50 ms, exibido por até 5
+   segundos, com lista e marcação laranja até 5 testes normais consecutivos
+   ou o reset. Mantenha os controles
+   acessíveis e os avisos sobre limitações do navegador e do sistema operacional.
 6. Atualize as especificações ou a documentação diretamente afetadas. Use
    HTML, CSS e JavaScript puros, mantenha o funcionamento offline ao abrir
    `index.html` e não adicione dependências sem autorização.
@@ -52,7 +53,7 @@ teclado. Não implemente um layout apenas por carregar esta skill.
 - Confira posições, legendas, dimensões e códigos do novo layout e teste o
   ABNT2 para detectar regressões.
 - Verifique `keydown` e `keyup`, teclas simultâneas, repetição, chattering,
-  histórico, reset e perda de foco. Quando houver seleção, teste também a
+  última tecla, reset e perda de foco. Quando houver seleção, teste também a
   troca entre layouts e a troca com teclas pressionadas.
 - Verifique a escala em telas largas e estreitas, ambos os temas, controles
   por teclado e abertura direta do arquivo local. Informe testes não executados
