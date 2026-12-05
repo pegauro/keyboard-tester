@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Teste de Teclado</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Diagnóstico em tempo real</p>
+        <h1>Teste de teclado</h1>
+        <p class="subtitle">Selecione o teclado e pressione suas teclas para testá-lo.</p>
+      </div>
+      <div class="actions">
+        <button class="action" id="capture" type="button" aria-pressed="true">Captura ativa</button>
+        <button class="action" id="sound" type="button" aria-pressed="false">Som: desligado</button>
+        <button class="action" id="theme" type="button" aria-pressed="false">Tema: escuro</button>
+        <button class="action primary" id="reset" type="button">Resetar teste</button>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="Diagnóstico">
+      <div class="card">
+        <p class="card-label">Última tecla</p>
+        <p class="metric metric-small" id="last-key">—</p>
+        <p class="detail" id="last-details">code: — · keyCode: —</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Pressionadas agora</p>
+        <p class="metric" id="current-count">0</p>
+        <p class="detail">Recorde: <span id="max-count">0</span> simultâneas</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Total de pressionamentos</p>
+        <p class="metric" id="total-count">0</p>
+        <p class="detail">Nesta sessão</p>
+      </div>
+      <div class="card">
+        <p class="card-label">Chattering</p>
+        <p class="metric metric-small" id="chatter-status">Nenhum alerta</p>
+        <p class="detail">Intervalo inferior a 50 ms</p>
+      </div>
+    </section>
+
+    <section class="keyboard-panel" aria-labelledby="keyboard-title">
+      <div class="panel-heading">
+        <h2 id="keyboard-title">Teclado ABNT2 · 100%</h2>
+        <div class="layout-controls">
+          <label for="layout">Layout
+            <select id="layout" class="action">
+              <option value="abnt2">ABNT2 (Brasil)</option>
+              <option value="us">ANSI (Estados Unidos)</option>
+              <option value="uk">ISO (Reino Unido)</option>
+              <option value="pt">ISO (Portugal)</option>
+            </select>
+          </label>
+          <label for="size">Tamanho
+            <select id="size" class="action">
+              <option value="100">100%</option>
+              <option value="tkl">TKL</option>
+              <option value="60">60%</option>
+            </select>
+          </label>
+        </div>
+        <div class="legend" aria-label="Legenda">
+          <span><i class="swatch" aria-hidden="true"></i>Não testada</span>
+          <span><i class="swatch tested" aria-hidden="true"></i>Testada</span>
+          <span><i class="swatch pressed" aria-hidden="true"></i>Pressionada</span>
+        </div>
+      </div>
+      <div class="keyboard-viewport" id="keyboard-viewport">
+        <div class="keyboard" id="keyboard" role="img" aria-label="Representação visual das teclas do teclado ABNT2"></div>
+      </div>
+      <p class="warning" id="warning" role="status"></p>
+      <p class="note">Alterar o layout ou tamanho reinicia o teste. Teclados compactos podem ter disposições e funções secundárias diferentes. Win e Fn podem ser interceptadas pelo sistema operacional; alguns atalhos também não podem ser bloqueados pelo navegador. Para acessar os controles pelo teclado, pause a captura com Ctrl + Shift + K. O ponto e a vírgula numéricos podem compartilhar a mesma tecla, dependendo do teclado.</p>
+    </section>
+
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">Últimas teclas</h2>
+      <span class="history-empty" id="history-empty">Nenhuma tecla pressionada ainda.</span>
+      <ol class="history-list" id="history-list" aria-label="Histórico das últimas 15 teclas"></ol>
+    </section>
+  </main>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
