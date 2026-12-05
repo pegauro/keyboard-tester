@@ -87,10 +87,17 @@ esse reset antes de renderizar a nova seleção.
   visual e a escala em janelas largas e estreitas. Preserve o layout ABNT2.
 - Não adicione frameworks ou dependências sem autorização.
 
-### Verificação manual
+### Testes automatizados
 
-Não há suíte de testes automatizados ou comando de build configurado. Depois de
-alterar a aplicação, abra o HTML diretamente e verifique, conforme a mudança:
+Com Node.js 18 ou superior, execute a suíte usando o test runner nativo:
+
+```sh
+node --test tests/main.test.js
+```
+
+Os testes exercitam os eventos de teclado, métricas, reset, chattering e perda
+de foco com um DOM simulado. A aplicação continua sem dependências nem etapa de
+build; depois de alterar a interface, confira também manualmente no navegador:
 
 1. Pressionamento e soltura, teclas simultâneas, repetição, última tecla e reset.
 2. Troca de layout e tamanho, incluindo o reset do estado, e perda de foco.
